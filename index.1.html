@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Kronox Dashboard Filtrado</title>
+<style>
+body{font-family:sans-serif;background:#f5f4f0;padding:20px}
+.search-bar{background:#fff;padding:10px;border-radius:8px;margin-bottom:10px}
+select,input{margin-right:8px;padding:5px}
+.card{background:#fff;padding:10px;border-radius:8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<h2>Dashboard con Filtros</h2>
+
+<div class="search-bar">
+  <select id="d-mes"></select>
+  <select id="d-kam"></select>
+  <input type="text" id="d-cliente" placeholder="Cliente...">
+  <button onclick="applyDashboardFilters()">Filtrar</button>
+  <button onclick="clearDashboardFilters()">Limpiar</button>
+</div>
+
+<div class="card" id="kpi"></div>
+
+<script>
+const data = JSON.parse(localStorage.getItem('kronox_2026_v1')) || [];
+let dashboardFiltered = [...data];
+
+function init(){
+  const meses=[...new Set(data.map(r=>r.mes))];
+  const kams=[...new Set(data.map(r=>r.kam))];
+
+  const m=document.getElementById('d-mes');
+  const k=document.getElementById('d-kam');
+
+  m.innerHTML='<option value="">Mes</option>';
+  k.innerHTML='<option value="">KAM</option>';
+
+  meses.forEach(v=>m.innerHTML+=`<option>${v}</option>`);
+  kams.forEach(v=>k.innerHTML+=`<option>${v}</option>`);
+
+  renderDashboard();
+}
+
+function applyDashboardFilters(){
+  const mes=document.getElementById('d-mes').value;
+  const kam=document.getElementById('d-kam').value;
+  const cliente=document.getElementById('d-cliente').value.toLowerCase();
+
+  dashboardFiltered=data.filter(r=>{
+    if(mes && r.mes!==mes) return false;
+    if(kam && r.kam!==kam) return false;
+    if(cliente && !r.cliente.toLowerCase().includes(cliente)) return false;
+    return true;
+  });
+
+  renderDashboard();
+}
+
+function clearDashboardFilters(){
+  dashboardFiltered=[...data];
+  document.getElementById('d-mes').value='';
+  document.getElementById('d-kam').value='';
+  document.getElementById('d-cliente').value='';
+  renderDashboard();
+}
+
+function renderDashboard(){
+  const total = dashboardFiltered.reduce((a,b)=>a+(b.venta_neta||0),0);
+  const count = dashboardFiltered.length;
+
+  document.getElementById('kpi').innerHTML = `
+    <h3>Resumen</h3>
+    <p>Total Venta: ${total.toLocaleString('es-CL')}</p>
+    <p>Cantidad Pedidos: ${count}</p>
+  `;
+}
+
+init();
+</script>
+
+</body>
+</html>
